@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ManVent — Peer Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f14;
+  --surface: #17171f;
+  --s2: #1e1e28;
+  --s3: #252530;
+  --border: #2c2d3d;
+  --text: #edf0f8;
+  --dim: #8890ad;
+  --faint: #4e526a;
+  --accent: #e84040;
+  --accent-dim: #331519;
+  --accent-text: #ff7070;
+  --steel: #4a8fe2;
+  --steel-dim: #192340;
+  --steel-text: #7db5f5;
+  --ok: #3dd68c;
+  --ok-dim: #112b1e;
+  --warn: #f0a832;
+  --warn-dim: #2b1e08;
+  --r: 16px;
+  --rsm: 10px;
+  --nav-h: 68px;
+  --top-h: 58px;
+}
+.her { --accent: #d4547a; --accent-dim: #33122a; --accent-text: #f077a8; }
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: #070710;
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.dg { font-family: 'Space Grotesk', sans-serif; }
+
+/* ── DEVICE SHELL ── */
+.device {
+  width: min(390px, 100vw);
+  height: min(840px, 100vh);
+  background: var(--bg);
+  border-radius: clamp(0px, 5vw, 44px);
+  border: clamp(0px, 1.5vw, 10px) solid #000;
+  box-shadow: 0 40px 100px #000a, 0 0 0 1px #ffffff08;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.notch { height: 30px; background: #000; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.notch::after { content: ''; width: 88px; height: 14px; background: #000; border-radius: 10px; }
+
+/* ── TOPBAR ── */
+.topbar {
+  height: var(--top-h);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+.wordmark { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: -0.02em; flex-shrink: 0; }
+.wordmark em { color: var(--accent); font-style: normal; }
+.topbar-spacer { flex: 1; }
+.mode-toggle { display: flex; background: var(--s2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; flex-shrink: 0; }
+.mode-btn { border: none; background: transparent; color: var(--faint); font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; font-family: 'Inter', sans-serif; white-space: nowrap; transition: all .15s; }
+.mode-btn.on { background: var(--accent); color: #fff; }
+.crisis-pill { display: flex; align-items: center; gap: 5px; background: var(--steel-dim); border: 1px solid #243758; color: var(--steel-text); font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.crisis-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--steel); box-shadow: 0 0 0 3px #4a8fe230; }
+
+/* ── SCREENS ── */
+.screens { flex: 1; overflow: hidden; position: relative; }
+.screen { position: absolute; inset: 0; overflow-y: auto; padding: 20px 18px calc(var(--nav-h) + 12px); display: none; }
+.screen.show { display: block; }
+.screen::-webkit-scrollbar { display: none; }
+
+/* ── BOTTOM NAV ── */
+.nav {
+  height: var(--nav-h);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-shrink: 0;
+}
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--faint); font-size: 10px; font-weight: 600; cursor: pointer; padding-bottom: 4px; transition: color .15s; }
+.nav-item.on { color: var(--accent); }
+.nav-item svg { width: 20px; height: 20px; }
+
+/* ── TYPOGRAPHY ── */
+.eyebrow { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
+.h1 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
+.h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -.01em; }
+.h3 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; }
+.sub { font-size: 13.5px; color: var(--dim); line-height: 1.5; margin-top: 8px; }
+
+/* ── CARDS / SURFACES ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; }
+.card-sm { background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 13px 14px; }
+
+/* ── BUTTONS ── */
+.btn { width: 100%; border: none; border-radius: var(--r); padding: 16px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; transition: transform .12s, opacity .12s; }
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-accent { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #000)); color: #fff; box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 30%, transparent); }
+.btn-ghost { background: var(--s2); color: var(--dim); border: 1px solid var(--border); }
+.btn-steel { background: var(--steel-dim); color: var(--steel-text); border: 1px solid #243758; }
+.btn-ok { background: var(--ok-dim); color: var(--ok); border: 1px solid #1d4a33; }
+.btn-sm { padding: 9px 15px; font-size: 12px; border-radius: 999px; width: auto; }
+
+/* ── INPUTS ── */
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11px; font-weight: 600; color: var(--dim); margin-bottom: 5px; }
+.field input, .field select { width: 100%; background: var(--s2); border: 1px solid var(--border); border-radius: var(--rsm); padding: 12px 14px; color: var(--text); font-size: 13.5px; font-family: 'Inter', sans-serif; outline: none; transition: border-color .15s; }
+.field input:focus, .field select:focus { border-color: var(--steel); }
+.field select option { background: var(--s2); }
+
+/* ── SECTION HEAD ── */
+.sh { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 12px; }
+.sh-link { font-size: 11.5px; font-weight: 600; color: var(--steel); cursor: pointer; }
+
+/* ── CHIPS ── */
+.chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--dim); font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: all .12s; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── AVATAR ── */
+.av { border-radius: 13px; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; flex-shrink: 0; }
+.av-lg { width: 56px; height: 56px; font-size: 18px; border-radius: 16px; }
+.av-md { width: 46px; height: 46px; font-size: 15px; border-radius: 13px; }
+.av-sm { width: 36px; height: 36px; font-size: 12px; border-radius: 10px; }
+.online-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 2px var(--bg); display: inline-block; }
+
+/* ── STATS ── */
+.stats-row { display: flex; gap: 9px; }
+.stat-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 13px; }
+.stat-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; }
+.stat-lbl { font-size: 10.5px; color: var(--dim); margin-top: 3px; }
+
+/* ── TRIAL BAR ── */
+.trial-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 13px 15px; display: flex; align-items: center; justify-content: space-between; margin-top: 13px; }
+.trial-info .t-label { font-size: 11px; color: var(--dim); }
+.trial-info .t-val { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; margin-top: 2px; }
+.t-bar { width: 64px; height: 5px; background: var(--s3); border-radius: 4px; overflow: hidden; }
+.t-fill { height: 100%; background: var(--steel); border-radius: 4px; transition: width .5s; }
+
+/* ── LISTENER ROW ── */
+.l-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 13px; margin-bottom: 9px; cursor: pointer; transition: border-color .15s; }
+.l-row:hover { border-color: var(--accent); }
+.l-info { flex: 1; min-width: 0; }
+.l-name-row { display: flex; align-items: center; gap: 7px; }
+.l-name { font-weight: 600; font-size: 13.5px; }
+.l-meta { font-size: 11px; color: var(--dim); margin-top: 3px; }
+.badge { font-size: 9px; font-weight: 700; letter-spacing: .03em; background: var(--steel-dim); color: var(--steel-text); padding: 2px 7px; border-radius: 5px; }
+.badge-ok { background: var(--ok-dim); color: var(--ok); }
+.l-price { text-align: center; flex-shrink: 0; background: var(--s2); border-radius: var(--rsm); padding: 8px 11px; }
+.l-price-amt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13.5px; }
+.l-price-note { font-size: 9px; color: var(--dim); margin-top: 2px; }
+
+/* ── EARN HERO ── */
+.earn-hero { background: linear-gradient(135deg, #15213a, #0e0e18); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; margin-bottom: 14px; }
+.earn-amt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 36px; }
+.earn-lbl { font-size: 11px; color: var(--steel-text); font-weight: 600; margin-bottom: 6px; letter-spacing: .05em; text-transform: uppercase; }
+.earn-sub { font-size: 11.5px; color: var(--dim); margin-top: 5px; }
+
+/* ── TOGGLE SWITCH ── */
+.sw { width: 40px; height: 23px; background: var(--s3); border-radius: 999px; position: relative; cursor: pointer; border: 1px solid var(--border); flex-shrink: 0; transition: background .2s; }
+.sw::after { content: ''; position: absolute; width: 17px; height: 17px; background: var(--dim); border-radius: 50%; top: 2px; left: 2px; transition: all .2s; }
+.sw.on { background: var(--ok-dim); border-color: #1e4a33; }
+.sw.on::after { left: 19px; background: var(--ok); }
+
+/* ── SETTINGS ROW ── */
+.srow { display: flex; align-items: center; justify-content: space-between; padding: 15px 2px; border-bottom: 1px solid var(--border); gap: 12px; }
+.srow:last-child { border-bottom: none; }
+.srow-left { flex: 1; min-width: 0; }
+.srow-title { font-size: 13.5px; font-weight: 500; }
+.srow-sub { font-size: 11px; color: var(--faint); margin-top: 2px; }
+.chev { color: var(--faint); font-size: 15px; flex-shrink: 0; }
+
+/* ── CHAT ── */
+.chat-thread { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.bubble { max-width: 78%; padding: 11px 14px; font-size: 13.5px; line-height: 1.5; border-radius: 16px; word-break: break-word; }
+.bubble.them { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+.bubble.me { background: var(--steel); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.bubble.sys { background: var(--warn-dim); border: 1px solid var(--warn); color: var(--warn); align-self: center; font-size: 12px; border-radius: var(--rsm); max-width: 90%; }
+.chat-time { font-size: 10px; color: var(--faint); text-align: center; margin: 6px 0; }
+.chat-input-row { display: flex; gap: 8px; align-items: flex-end; position: sticky; bottom: -12px; background: var(--bg); padding: 12px 0 4px; margin: 0 -18px; padding-left: 18px; padding-right: 18px; border-top: 1px solid var(--border); }
+.chat-input { flex: 1; background: var(--s2); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px; font-size: 13.5px; color: var(--text); font-family: 'Inter', sans-serif; outline: none; resize: none; min-height: 44px; max-height: 110px; }
+.send-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); border: none; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* ── AI COACH PANEL ── */
+.ai-panel { background: var(--steel-dim); border: 1px solid #243758; border-radius: var(--rsm); padding: 12px 13px; margin: 12px 0; }
+.ai-label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--steel-text); margin-bottom: 9px; display: flex; align-items: center; gap: 6px; }
+.ai-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--steel); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+.ai-suggest { display: block; width: 100%; text-align: left; background: #1a2b43; border: 1px solid #2a4060; color: #ccddf5; font-size: 12.5px; padding: 9px 12px; border-radius: 8px; margin-bottom: 7px; cursor: pointer; line-height: 1.45; font-family: 'Inter', sans-serif; transition: background .12s; }
+.ai-suggest:last-child { margin-bottom: 0; }
+.ai-suggest:hover { background: #1e3350; }
+.ai-caption { font-size: 9.5px; color: var(--steel-text); margin-top: 8px; opacity: .7; }
+
+/* ── PACKAGE CARDS ── */
+.pkg-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--rsm); padding: 14px 16px; margin-bottom: 9px; cursor: pointer; transition: border-color .15s; display: flex; align-items: center; gap: 12px; }
+.pkg-card.on { border-color: var(--accent); background: var(--accent-dim); }
+.pkg-radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--faint); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.pkg-card.on .pkg-radio { border-color: var(--accent); background: var(--accent); }
+.pkg-card.on .pkg-radio::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+.pkg-info { flex: 1; }
+.pkg-name { font-weight: 600; font-size: 13.5px; }
+.pkg-meta { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.pkg-price { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+
+/* ── MODULE ROW ── */
+.mod-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 14px; margin-bottom: 9px; cursor: pointer; transition: all .15s; }
+.mod-check { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+.mod-row.done .mod-check { background: var(--ok); border-color: var(--ok); color: #0f0f14; font-size: 13px; }
+.mod-row.done .mod-title { text-decoration: line-through; text-decoration-color: var(--faint); color: var(--dim); }
+.mod-title { font-weight: 600; font-size: 13px; }
+.mod-meta { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+.prog-track { height: 6px; background: var(--s3); border-radius: 99px; overflow: hidden; margin: 14px 0; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--steel), var(--ok)); border-radius: 99px; transition: width .4s ease; }
+
+/* ── ROLE CARDS ── */
+.role-card { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--rsm); padding: 14px; margin-bottom: 10px; cursor: pointer; transition: all .15s; }
+.role-card.on { border-color: var(--accent); background: var(--accent-dim); }
+.role-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--s3); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.role-title { font-weight: 600; font-size: 13.5px; }
+.role-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+.role-chk { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--faint); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; flex-shrink: 0; transition: all .15s; }
+.role-card.on .role-chk { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── AUTH TABS ── */
+.auth-tabs { display: flex; background: var(--s2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; margin-bottom: 20px; gap: 2px; }
+.auth-tab { flex: 1; text-align: center; padding: 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--dim); transition: all .15s; }
+.auth-tab.on { background: var(--accent); color: #fff; }
+
+/* ── EDITION TOGGLE ── */
+.ed-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+.ed-btn { flex: 1; background: var(--surface); border: 1.5px solid var(--border); color: var(--dim); font-size: 12px; font-weight: 700; padding: 10px; border-radius: 999px; cursor: pointer; font-family: 'Inter', sans-serif; transition: all .15s; text-align: center; }
+.ed-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ── PLAN CARD ── */
+.plan-card { background: var(--s2); border: 1px solid var(--border); border-radius: var(--rsm); padding: 15px 16px; margin-bottom: 10px; }
+.plan-name { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+.plan-price { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; }
+.plan-desc { font-size: 11.5px; color: var(--dim); margin-top: 5px; }
+
+/* ── PRICING TABLE ── */
+.p-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 2px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.p-row:last-child { border-bottom: none; }
+.p-amt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+
+/* ── REWARD ── */
+.pts-hero { background: linear-gradient(135deg, #1e1a10, #0f0f14); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; text-align: center; margin-bottom: 16px; }
+.pts-amt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 46px; }
+.pts-lbl { font-size: 11px; color: var(--warn); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-top: 4px; }
+.ref-box { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--rsm); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.ref-code { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: .06em; }
+.earn-rule { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.earn-rule:last-child { border-bottom: none; }
+.earn-pts { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--ok); font-size: 13px; }
+.redeem-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 13px 15px; margin-bottom: 9px; }
+.redeem-lbl { font-weight: 600; font-size: 13px; }
+.redeem-pts { font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+
+/* ── PROFILE HERO ── */
+.profile-hero { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 22px; text-align: center; margin-bottom: 18px; }
+.profile-av { width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 22px; color: #fff; }
+.profile-name { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px; }
+.role-pills { display: flex; gap: 7px; justify-content: center; margin-top: 8px; }
+.role-pill { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.rp-v { background: var(--accent-dim); color: var(--accent-text); }
+.rp-l { background: var(--steel-dim); color: var(--steel-text); }
+
+/* ── SESSION MINI ── */
+.sess-mini { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 12px 14px; margin-bottom: 8px; }
+.sess-name { font-weight: 600; font-size: 13px; }
+.sess-meta { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+.sess-amt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px; color: var(--ok); }
+
+/* ── ADMIN ── */
+.admin-tabs { display: flex; background: var(--s2); border: 1px solid var(--border); border-radius: 999px; padding: 3px; margin-bottom: 18px; }
+.admin-tab { flex: 1; text-align: center; padding: 9px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--dim); transition: all .15s; }
+.admin-tab.on { background: var(--accent); color: #fff; }
+.queue-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 13px 15px; margin-bottom: 9px; }
+.queue-item .qi-title { font-weight: 600; font-size: 13px; }
+.queue-item .qi-meta { font-size: 11px; color: var(--dim); margin-top: 3px; }
+.qi-actions { display: flex; gap: 7px; margin-top: 11px; }
+
+/* ── MODALS ── */
+.overlay { position: absolute; inset: 0; background: #00000085; backdrop-filter: blur(3px); display: none; align-items: flex-end; z-index: 100; }
+.overlay.show { display: flex; }
+.modal { width: 100%; background: var(--surface); border-radius: 26px 26px 0 0; border-top: 1px solid var(--border); padding: 24px 20px 32px; max-height: 82%; overflow-y: auto; animation: su .25s ease; }
+.modal::-webkit-scrollbar { display: none; }
+@keyframes su { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-tag { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); margin-bottom: 6px; }
+.modal-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; margin-bottom: 12px; }
+.modal-body { font-size: 13px; color: var(--dim); line-height: 1.6; margin-bottom: 16px; }
+.crisis-resource { display: flex; align-items: center; justify-content: space-between; background: var(--s2); border-radius: var(--rsm); padding: 13px 15px; margin-bottom: 9px; }
+.cr-name { font-weight: 600; font-size: 13.5px; }
+.cr-contact { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+/* ── SCROLLER ── */
+.scroller { display: flex; gap: 12px; overflow-x: auto; margin: 0 -18px; padding: 0 18px 4px; scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+.l-card { flex: 0 0 150px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 14px; cursor: pointer; transition: border-color .15s; }
+.l-card:hover { border-color: var(--accent); }
+
+/* ── PRICE BANNER ── */
+.price-banner { background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 13px 15px; margin: 12px 0; }
+.pb-amt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px; }
+.pb-note { font-size: 10.5px; color: var(--dim); margin-top: 3px; }
+
+/* ── CERT SUCCESS ── */
+.cert-success { text-align: center; padding: 20px 0; display: none; }
+.cert-icon { width: 72px; height: 72px; border-radius: 22px; background: linear-gradient(135deg, var(--ok), #2aa873); margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.cert-steps { display: block; } /* shown until all done */
+
+/* ── PAY TOGGLE ── */
+.pay-toggle { display: flex; gap: 9px; margin: 12px 0 18px; }
+.pay-opt { flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--rsm); padding: 11px; text-align: center; cursor: pointer; transition: all .15s; }
+.pay-opt.on { border-color: var(--steel); background: var(--steel-dim); }
+.pay-opt-amt { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 15px; }
+.pay-opt-lbl { font-size: 10.5px; color: var(--dim); margin-top: 2px; }
+
+/* ── LOADING ── */
+.loading { text-align: center; padding: 30px; color: var(--dim); font-size: 13px; }
+.loading::after { content: '...'; animation: dots 1.2s infinite; }
+@keyframes dots { 0%,20% { content: '.'; } 40%,60% { content: '..'; } 80%,100% { content: '...'; } }
+
+/* ── LISTENER PROFILE DETAIL ── */
+.lp-hero { text-align: center; padding: 20px 0 10px; }
+.lp-rating { font-size: 13px; color: var(--dim); margin-top: 5px; }
+.lp-topics { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.topic-tag { font-size: 11px; font-weight: 600; background: var(--s2); border: 1px solid var(--border); color: var(--dim); padding: 5px 11px; border-radius: 999px; }
+.lp-bio { font-size: 13px; color: var(--dim); line-height: 1.6; margin: 16px 0; text-align: center; }
+.lp-stats { display: flex; gap: 9px; margin-bottom: 18px; }
+.lps-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--rsm); padding: 12px; text-align: center; }
+.lps-num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 18px; }
+.lps-lbl { font-size: 10px; color: var(--dim); margin-top: 2px; }
+
+/* ── MISC ── */
+.divider { height: 1px; background: var(--border); margin: 18px 0; }
+.tag { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.tag-accent { color: var(--accent-text); }
+.tag-ok { color: var(--ok); }
+.tag-steel { color: var(--steel-text); }
+.gap-v { height: 10px; }
+.txt-faint { font-size: 11px; color: var(--faint); line-height: 1.55; margin-top: 10px; }
+.crisis-link { text-align: center; font-size: 12px; color: var(--faint); margin-top: 14px; cursor: pointer; }
+.crisis-link b { color: var(--steel-text); }
+
+/* ── SCREEN BACK BUTTON ── */
+.back-btn { display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 18px; }
+.back-btn svg { width: 16px; height: 16px; }
+</style>
+<body>
+<div class="device" id="app">
+  <div class="notch"></div>
+
+  <!-- TOPBAR -->
+  <div class="topbar" id="topbar" style="display:none">
+    <div class="wordmark">Man<em>Vent</em></div>
+    <div class="topbar-spacer"></div>
+    <div class="mode-toggle" id="modeToggle">
+      <button class="mode-btn on" id="modeV" onclick="setMode('venter')">Vent</button>
+      <button class="mode-btn" id="modeL" onclick="tryListenerMode()">Listen</button>
+    </div>
+    <div class="crisis-pill" onclick="showModal('crisis')">
+      <span class="crisis-dot"></span>Help
+    </div>
+  </div>
+
+  <!-- SCREENS CONTAINER -->
+  <div class="screens">
+
+    <!-- ═══════════════════════════════════ AUTH ═══════════════════════════ -->
+    <div class="screen show" id="s-auth">
+      <div class="ed-toggle">
+        <div class="ed-btn on" id="edGen" onclick="setEdition('general')">General</div>
+        <div class="ed-btn" id="edHer" onclick="setEdition('her')">Her Edition 🌸</div>
+      </div>
+      <div class="eyebrow" id="authEyebrow">Welcome</div>
+      <div class="h1" id="authTitle">Unleash<br>the <em style="color:var(--accent);font-style:normal">weight.</em></div>
+      <p class="sub" id="authSub">Anonymous peer support. Talk to a certified listener, or get certified and earn helping others.</p>
+      <div style="height:20px"></div>
+      <div class="auth-tabs">
+        <div class="auth-tab on" id="tabSU" onclick="setAuthTab('signup')">Create account</div>
+        <div class="auth-tab" id="tabSI" onclick="setAuthTab('signin')">Sign in</div>
+      </div>
+
+      <!-- SIGN UP -->
+      <div id="signupForm">
+        <div class="field"><label>Email address</label><input type="email" id="suEmail" placeholder="you@email.com"></div>
+        <div class="field"><label>Password (12+ characters)</label><input type="password" id="suPass" placeholder="Create a password"></div>
+        <div class="field"><label>Referral code (optional)</label><input type="text" id="suRef" placeholder="e.g. IRON417 — earn 20 bonus points"></div>
+        <div style="font-size:11px;font-weight:600;color:var(--dim);margin:16px 0 10px;">I want to…</div>
+        <div class="role-card on" id="rcVent" onclick="toggleRole('vent')">
+          <div class="role-icon">🗣️</div>
+          <div style="flex:1"><div class="role-title">Vent</div><div class="role-sub">Talk to certified listeners · 7-day free trial</div></div>
+          <div class="role-chk" id="ckVent">✓</div>
+        </div>
+        <div class="role-card" id="rcListen" onclick="toggleRole('listen')">
+          <div class="role-icon">💬</div>
+          <div style="flex:1"><div class="role-title">Listen &amp; earn</div><div class="role-sub">$49 certification · keep 80% of every session</div></div>
+          <div class="role-chk" id="ckListen">✓</div>
+        </div>
+        <div style="height:6px"></div>
+        <button class="btn btn-accent" onclick="doSignup()">Create account →</button>
+        <div class="txt-faint" style="text-align:center;margin-top:12px">ManVent is peer support, not therapy. <span style="color:var(--accent-text);cursor:pointer" onclick="showModal('crisis')">Crisis resources always free.</span></div>
+      </div>
+
+      <!-- SIGN IN -->
+      <div id="signinForm" style="display:none">
+        <div class="field"><label>Email address</label><input type="email" id="siEmail" placeholder="you@email.com"></div>
+        <div class="field"><label>Password</label><input type="password" id="siPass" placeholder="Your password"></div>
+        <div style="height:4px"></div>
+        <button class="btn btn-accent" onclick="doSignin()">Sign in →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ HOME ══════════════════════════ -->
+    <div class="screen" id="s-home">
+      <!-- VENTER HOME -->
+      <div id="hv">
+        <div class="eyebrow" id="hv-greet">Welcome back</div>
+        <div class="h1">Unleash<br><span style="color:var(--accent)">the weight.</span></div>
+        <p class="sub">Anonymous. Certified listeners. No names, no photos, no judgment.</p>
+        <div style="height:16px"></div>
+        <button class="btn btn-accent" onclick="go('browse')">Vent Now →</button>
+        <div class="trial-card">
+          <div class="trial-info"><div class="t-label">Free trial</div><div class="t-val" id="trialDays">5 of 7 days left</div></div>
+          <div class="t-bar"><div class="t-fill" id="trialBar" style="width:71%"></div></div>
+        </div>
+        <div class="stats-row" style="margin-top:12px">
+          <div class="stat-box"><div class="stat-num" id="hvSessions">4</div><div class="stat-lbl">Sessions this week</div></div>
+          <div class="stat-box"><div class="stat-num" id="hvStreak">12</div><div class="stat-lbl">Day streak</div></div>
+          <div class="stat-box"><div class="stat-num" id="hvPoints">340</div><div class="stat-lbl">Momentum pts</div></div>
+        </div>
+        <div class="sh"><div class="h3">Featured listeners</div><div class="sh-link" onclick="go('browse')">See all</div></div>
+        <div class="scroller" id="featuredListeners"></div>
+        <div class="sh"><div class="h3">Recent sessions</div></div>
+        <div id="hvRecent"></div>
+      </div>
+
+      <!-- LISTENER HOME / DASHBOARD -->
+      <div id="hl" style="display:none">
+        <div class="eyebrow">Listener dashboard</div>
+        <div class="earn-hero">
+          <div class="earn-lbl">Available to withdraw</div>
+          <div class="earn-amt" id="hlEarnings">$184.40</div>
+          <div class="earn-sub">From 23 sessions this month · you keep 80%</div>
+        </div>
+        <div class="card-sm" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px">
+          <div><div style="font-weight:600;font-size:13.5px">Online &amp; available</div><div class="srow-sub" style="margin-top:3px">Venters can book you right now</div></div>
+          <div class="sw" id="onlineSw" onclick="toggleOnline()"></div>
+        </div>
+        <div style="display:flex;gap:9px;margin-bottom:14px">
+          <button class="btn btn-accent" style="flex:1" onclick="showModal('payout')">Request payout →</button>
+          <button class="btn btn-ghost" style="flex:1;font-size:13px" onclick="go('apply')">View training</button>
+        </div>
+        <div class="stats-row" style="margin-bottom:16px">
+          <div class="stat-box"><div class="stat-num">4.9</div><div class="stat-lbl">Rating (210)</div></div>
+          <div class="stat-box"><div class="stat-num">23</div><div class="stat-lbl">Sessions/month</div></div>
+          <div class="stat-box"><div class="stat-num">$28</div><div class="stat-lbl">Avg per session</div></div>
+        </div>
+        <div class="h3" style="margin-bottom:12px">Recent sessions</div>
+        <div class="sess-mini"><div><div class="sess-name">Anonymous venter</div><div class="sess-meta">20 min text · Today, 2:14 pm</div></div><div class="sess-amt">+$9.60</div></div>
+        <div class="sess-mini"><div><div class="sess-name">Anonymous venter</div><div class="sess-meta">45 min text · Yesterday</div></div><div class="sess-amt">+$20.00</div></div>
+        <div class="sess-mini"><div><div class="sess-name">Anonymous venter</div><div class="sess-meta">30 min voice · Yesterday</div></div><div class="sess-amt">+$16.00</div></div>
+        <div class="sess-mini"><div><div class="sess-name">Anonymous venter</div><div class="sess-meta">20 min text · Jun 19</div></div><div class="sess-amt">+$9.60</div></div>
+        <div class="txt-faint" style="text-align:center">Platform commission is 20%. What you see above is what lands in your account.</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ BROWSE ════════════════════════ -->
+    <div class="screen" id="s-browse">
+      <!-- VENTER: browse listeners -->
+      <div id="bv">
+        <div class="h2" style="margin-bottom:4px">Find your listener</div>
+        <p class="sub" style="margin-bottom:16px">All listeners are certified. All sessions are flat-rate, agreed before you start.</p>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <input style="flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 14px;color:var(--text);font-size:13px;outline:none" placeholder="Search by name or topic…" oninput="filterListeners(this.value)">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--dim);white-space:nowrap">Listener gender:</div>
+          <div class="chips" id="genderChips">
+            <div class="chip on" onclick="setGenderFilter('any',this)">Any</div>
+            <div class="chip" onclick="setGenderFilter('female',this)" id="gfFemale">Female</div>
+            <div class="chip" onclick="setGenderFilter('male',this)" id="gfMale">Male</div>
+          </div>
+        </div>
+        <div class="chips" id="topicChips" style="margin-bottom:14px">
+          <div class="chip on" onclick="setTopicFilter('all',this)">All topics</div>
+          <div class="chip" onclick="setTopicFilter('work',this)">Work</div>
+          <div class="chip" onclick="setTopicFilter('fatherhood',this)">Fatherhood</div>
+          <div class="chip" onclick="setTopicFilter('relationships',this)">Relationships</div>
+          <div class="chip" onclick="setTopicFilter('anxiety',this)">Anxiety</div>
+          <div class="chip" onclick="setTopicFilter('addiction',this)">Addiction</div>
+          <div class="chip" onclick="setTopicFilter('grief',this)">Grief</div>
+          <div class="chip" onclick="setTopicFilter('finances',this)">Finances</div>
+        </div>
+        <div id="listenerList"></div>
+      </div>
+
+      <!-- LISTENER: incoming requests -->
+      <div id="bl" style="display:none">
+        <div class="h2" style="margin-bottom:4px">Incoming requests</div>
+        <p class="sub" style="margin-bottom:16px">Price is flat and agreed before booking — nothing to negotiate.</p>
+        <div class="l-row" onclick="go('chat')">
+          <div class="av av-md" style="background:linear-gradient(135deg,#9296a6,#5d6072)">?</div>
+          <div class="l-info"><div class="l-name">Anonymous venter</div><div class="l-meta">Topic: Work stress · 20 min text</div></div>
+          <div class="l-price"><div class="l-price-amt">$12</div><div class="l-price-note">you earn $9.60</div></div>
+        </div>
+        <div class="l-row" onclick="go('chat')">
+          <div class="av av-md" style="background:linear-gradient(135deg,#9296a6,#5d6072)">?</div>
+          <div class="l-info"><div class="l-name">Anonymous venter</div><div class="l-meta">Topic: Fatherhood · 45 min text</div></div>
+          <div class="l-price"><div class="l-price-amt">$25</div><div class="l-price-note">you earn $20</div></div>
+        </div>
+        <div class="l-row" style="opacity:.5">
+          <div class="av av-md" style="background:linear-gradient(135deg,#9296a6,#5d6072)">?</div>
+          <div class="l-info"><div class="l-name">Anonymous venter</div><div class="l-meta">Topic: Relationships · 30 min voice</div></div>
+          <div class="l-price"><div class="l-price-amt">$20</div><div class="l-price-note">you earn $16</div></div>
+        </div>
+        <div class="txt-faint">New requests appear here when you're online. Keep your profile topics up to date for better matches.</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ LISTENER PROFILE DETAIL ══════════════════ -->
+    <div class="screen" id="s-lprofile">
+      <div class="back-btn" onclick="go('browse')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back
+      </div>
+      <div class="lp-hero">
+        <div class="av av-lg" id="lp-av" style="margin:0 auto 12px;width:72px;height:72px;font-size:22px;border-radius:20px"></div>
+        <div class="h2" id="lp-name"></div>
+        <div class="lp-rating" id="lp-rating"></div>
+        <div class="lp-topics" id="lp-topics"></div>
+      </div>
+      <div class="lp-bio" id="lp-bio"></div>
+      <div class="lp-stats">
+        <div class="lps-box"><div class="lps-num" id="lps-sessions">—</div><div class="lps-lbl">Sessions</div></div>
+        <div class="lps-box"><div class="lps-num" id="lps-rating">—</div><div class="lps-lbl">Avg rating</div></div>
+        <div class="lps-box"><div class="lps-num" id="lps-resp">~2m</div><div class="lps-lbl">Response time</div></div>
+      </div>
+      <div class="h3" style="margin-bottom:12px">Choose a session</div>
+      <div id="lp-packages"></div>
+      <div style="height:12px"></div>
+      <button class="btn btn-accent" id="lp-book-btn" onclick="confirmBook()" disabled>Select a session to continue</button>
+    </div>
+
+    <!-- ═══════════════════════════════════ CHAT ══════════════════════════ -->
+    <div class="screen" id="s-chat">
+      <div class="back-btn" onclick="go('browse')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> End session
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <div class="av av-md" id="chat-av"></div>
+        <div><div style="font-weight:600;font-size:14px" id="chat-name"></div><div style="font-size:11px;color:var(--dim);margin-top:2px"><span class="online-dot"></span> Certified listener</div></div>
+      </div>
+      <div class="price-banner">
+        <div class="pb-amt" id="chat-price-amt">$12 · 20 min text session</div>
+        <div class="pb-note">Flat rate agreed before you started — no running clock, no billing surprise.</div>
+      </div>
+      <div class="chat-thread" id="chatThread"></div>
+      <!-- AI coaching panel (listener mode only) -->
+      <div class="ai-panel" id="aiCoachPanel" style="display:none">
+        <div class="ai-label"><div class="ai-dot"></div> AI coaching — only you see this</div>
+        <div id="aiSuggestions"><div class="loading">Getting suggestions</div></div>
+        <div class="ai-caption">Tap a suggestion to use it as a starting point. Never auto-sent. Replaced with referral guidance if risk language appears.</div>
+      </div>
+      <div class="crisis-link" onclick="showModal('crisis')">Thinking about hurting yourself? <b>Get free help now</b> — no payment or login needed.</div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chatInput" placeholder="Type a message…" rows="1" oninput="autoResize(this)" onkeydown="chatKeydown(event)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 11L21 3L13 21L11 13L3 11Z" fill="white"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ════════════════════════ TRAINING / CERTIFICATION ═════════════════ -->
+    <div class="screen" id="s-apply">
+      <div class="back-btn" onclick="go('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back
+      </div>
+      <div class="eyebrow">Listener certification</div>
+      <div class="h2">Get certified,<br><span style="color:var(--accent)">start earning.</span></div>
+      <p class="sub">5.5 hours, self-paced. Pass all 6 modules to unlock the marketplace. Annual recertification on the crisis module.</p>
+      <div style="height:14px"></div>
+      <div id="certSteps">
+        <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px">
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:28px">$49</span>
+          <span style="font-size:11px;color:var(--dim)">one-time · same total either way</span>
+        </div>
+        <div class="pay-toggle">
+          <div class="pay-opt on" id="payFull" onclick="setPayPlan('full')"><div class="pay-opt-amt">$49</div><div class="pay-opt-lbl">Pay in full</div></div>
+          <div class="pay-opt" id="payInstall" onclick="setPayPlan('install')"><div class="pay-opt-amt">2 × $24.50</div><div class="pay-opt-lbl">Two payments</div></div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="trainProg" style="width:0%"></div></div>
+        <div style="font-size:11px;color:var(--dim);margin-bottom:14px;text-align:right" id="trainProgLbl">0 of 6 modules complete</div>
+        <div class="mod-row" onclick="toggleMod(this,'foundations')">
+          <div class="mod-check" id="mc-foundations"></div>
+          <div><div class="mod-title">Foundations of Peer Support</div><div class="mod-meta">45 min · What peer support is — and what it is not</div></div>
+        </div>
+        <div class="mod-row" onclick="toggleMod(this,'listening')">
+          <div class="mod-check" id="mc-listening"></div>
+          <div><div class="mod-title">Active Listening Mastery</div><div class="mod-meta">60 min · LEAP framework, reflective questions</div></div>
+        </div>
+        <div class="mod-row" onclick="toggleMod(this,'crisis')">
+          <div class="mod-check" id="mc-crisis"></div>
+          <div><div class="mod-title">Crisis Recognition &amp; Mandatory Referral</div><div class="mod-meta">90 min · Recognize → refer → exit. Required to pass.</div></div>
+        </div>
+        <div class="mod-row" onclick="toggleMod(this,'privacy')">
+          <div class="mod-check" id="mc-privacy"></div>
+          <div><div class="mod-title">Privacy, Confidentiality &amp; Legal Boundaries</div><div class="mod-meta">45 min · No recording, auto-delete policy, peer-only scope</div></div>
+        </div>
+        <div class="mod-row" onclick="toggleMod(this,'ethics')">
+          <div class="mod-check" id="mc-ethics"></div>
+          <div><div class="mod-title">Platform Ethics &amp; Role-Play Scenarios</div><div class="mod-meta">60 min · Includes mandatory-referral scenario</div></div>
+        </div>
+        <div class="mod-row" onclick="toggleMod(this,'selfcare')">
+          <div class="mod-check" id="mc-selfcare"></div>
+          <div><div class="mod-title">Listener Self-Care &amp; Burnout Prevention</div><div class="mod-meta">30 min · Vicarious trauma, session limits, recognising when to stop</div></div>
+        </div>
+        <div style="height:12px"></div>
+        <button class="btn btn-accent" id="certBtn" disabled onclick="completeCert()">Complete all 6 modules to certify</button>
+      </div>
+
+      <div class="cert-success" id="certSuccess">
+        <div class="cert-icon">🛡️</div>
+        <div class="h2" style="margin-bottom:8px">You're certified.</div>
+        <p class="sub" style="margin:0 auto 20px;max-width:260px">You can now go online and accept sessions. You keep 80% of every flat-rate session.</p>
+        <button class="btn btn-accent" onclick="setMode('listener');go('home')">Go to listener dashboard →</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ PROFILE ═══════════════════════ -->
+    <div class="screen" id="s-profile">
+      <div class="profile-hero">
+        <div class="profile-av" id="pav" style="background:linear-gradient(135deg,#4a8fe2,#2e60a8)">IS</div>
+        <div class="profile-name" id="pname">IronSummit417</div>
+        <div class="role-pills" id="rpills">
+          <span class="role-pill rp-v">Venter</span>
+        </div>
+      </div>
+      <div class="srow" style="cursor:pointer" onclick="">
+        <div class="srow-left"><div class="srow-title">Display name</div><div class="srow-sub">Changes once every 30 days</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer">
+        <div class="srow-left"><div class="srow-title">Topics I want to talk about</div><div class="srow-sub">Work, Fatherhood</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer">
+        <div class="srow-left"><div class="srow-title">Listener preference</div><div class="srow-sub">Any gender</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer" onclick="showModal('plans')">
+        <div class="srow-left"><div class="srow-title" style="color:var(--steel-text)">Plans &amp; pricing</div><div class="srow-sub">Flat sessions, subscriptions, commission rates</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer" onclick="showModal('rewards')">
+        <div class="srow-left"><div class="srow-title" style="color:var(--steel-text)">Momentum points &amp; referrals</div><div class="srow-sub" id="ptsSub">340 points · Share code IRON417</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer" id="becomeListenerRow" onclick="go('apply')">
+        <div class="srow-left"><div class="srow-title" style="color:var(--steel-text)">Become a certified listener</div><div class="srow-sub">$49 training · earn 80% per session</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="display:none;cursor:pointer" id="earningsRow" onclick="setMode('listener');go('home')">
+        <div class="srow-left"><div class="srow-title" style="color:var(--steel-text)">Listener earnings &amp; payouts</div><div class="srow-sub">$184.40 available · 23 sessions this month</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow">
+        <div class="srow-left"><div class="srow-title">AI session reflections</div><div class="srow-sub">Private opt-in summary after each session</div></div>
+        <div class="sw" id="aiSw" onclick="this.classList.toggle('on')"></div>
+      </div>
+      <div class="srow" style="cursor:pointer" onclick="showModal('crisis')">
+        <div class="srow-left"><div class="srow-title" style="color:var(--steel-text)">Crisis resources</div><div class="srow-sub">Always free, no account needed</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer">
+        <div class="srow-left"><div class="srow-title">Privacy &amp; data</div><div class="srow-sub">Messages auto-delete after 72h</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer" onclick="go('admin')">
+        <div class="srow-left"><div class="srow-title" style="color:var(--faint)">Admin panel</div><div class="srow-sub">Crisis queue &amp; KYC review</div></div><div class="chev">›</div>
+      </div>
+      <div class="srow" style="cursor:pointer" onclick="doSignout()">
+        <div class="srow-left"><div class="srow-title" style="color:var(--accent-text)">Sign out</div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ ADMIN ═════════════════════════ -->
+    <div class="screen" id="s-admin">
+      <div class="back-btn" onclick="go('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Back
+      </div>
+      <div class="h2" style="margin-bottom:16px">Admin panel</div>
+      <div class="admin-tabs">
+        <div class="admin-tab on" id="atCrisis" onclick="setAdminTab('crisis')">Crisis queue</div>
+        <div class="admin-tab" id="atKyc" onclick="setAdminTab('kyc')">KYC review</div>
+        <div class="admin-tab" id="atDispute" onclick="setAdminTab('dispute')">Disputes</div>
+      </div>
+
+      <div id="adminCrisis">
+        <div class="queue-item">
+          <div class="qi-title">Conversation #A1F3 — Risk flag</div>
+          <div class="qi-meta">Flagged 14 min ago · status: crisis_escalated · AI + keyword match</div>
+          <div class="qi-actions">
+            <button class="btn btn-ok btn-sm" onclick="resolveQueueItem(this,'crisis')">Mark resolved</button>
+            <button class="btn btn-ghost btn-sm" onclick="">View transcript</button>
+          </div>
+        </div>
+        <div class="queue-item">
+          <div class="qi-title">Conversation #B2C9 — Risk flag</div>
+          <div class="qi-meta">Flagged 1h ago · status: crisis_escalated · keyword match</div>
+          <div class="qi-actions">
+            <button class="btn btn-ok btn-sm" onclick="resolveQueueItem(this,'crisis')">Mark resolved</button>
+            <button class="btn btn-ghost btn-sm" onclick="">View transcript</button>
+          </div>
+        </div>
+        <div class="txt-faint">Wire this queue to a pager/alerting system before launch. Every crisis_escalated conversation needs a human review step.</div>
+      </div>
+
+      <div id="adminKyc" style="display:none">
+        <div class="queue-item">
+          <div class="qi-title">Listener application — ID ending 4821</div>
+          <div class="qi-meta">Submitted 2 hours ago · email: l***@gmail.com</div>
+          <div class="qi-actions">
+            <button class="btn btn-ok btn-sm" onclick="resolveQueueItem(this,'kyc-approve')">Approve</button>
+            <button class="btn btn-accent btn-sm" style="background:var(--accent-dim);color:var(--accent-text);box-shadow:none" onclick="resolveQueueItem(this,'kyc-reject')">Reject</button>
+          </div>
+        </div>
+        <div class="queue-item">
+          <div class="qi-title">Listener application — ID ending 7043</div>
+          <div class="qi-meta">Submitted 5 hours ago · email: m***@hotmail.com</div>
+          <div class="qi-actions">
+            <button class="btn btn-ok btn-sm" onclick="resolveQueueItem(this,'kyc-approve')">Approve</button>
+            <button class="btn btn-accent btn-sm" style="background:var(--accent-dim);color:var(--accent-text);box-shadow:none" onclick="resolveQueueItem(this,'kyc-reject')">Reject</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="adminDispute" style="display:none">
+        <div class="queue-item">
+          <div class="qi-title">Dispute — Session #D9E2 · $25.00</div>
+          <div class="qi-meta">Filed 3 hours ago · Payout frozen · Awaiting review</div>
+          <div class="qi-actions">
+            <button class="btn btn-steel btn-sm" onclick="resolveQueueItem(this,'dispute')">Release payout</button>
+            <button class="btn btn-accent btn-sm" style="background:var(--accent-dim);color:var(--accent-text);box-shadow:none" onclick="resolveQueueItem(this,'dispute-refund')">Issue refund</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV -->
+  <div class="nav" id="nav" style="display:none">
+    <div class="nav-item on" id="navHome" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11L12 3L21 11V20a1 1 0 01-1 1H4a1 1 0 01-1-1V11z"/></svg>Home
+    </div>
+    <div class="nav-item" id="navBrowse" onclick="go('browse')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <span id="navBrowseLbl">Browse</span>
+    </div>
+    <div class="nav-item" id="navChat" onclick="go('chat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Sessions
+    </div>
+    <div class="nav-item" id="navProfile" onclick="go('profile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile
+    </div>
+  </div>
+
+  <!-- ══════════════════════════ MODALS ═════════════════════════════════ -->
+
+  <!-- CRISIS MODAL (always accessible, no auth required) -->
+  <div class="overlay" id="m-crisis">
+    <div class="modal">
+      <div class="modal-tag">Always free · No login or payment required</div>
+      <div class="modal-title">You don't have to carry this alone.</div>
+      <div class="modal-body">ManVent is peer support, not crisis care. If things feel urgent right now, please reach out — these lines are free, confidential, and available right now.</div>
+      <div class="crisis-resource"><div><div class="cr-name">988 Suicide &amp; Crisis Lifeline</div><div class="cr-contact">Call or text 988 (US)</div></div><button class="btn btn-accent btn-sm">Call</button></div>
+      <div class="crisis-resource"><div><div class="cr-name">Crisis Text Line</div><div class="cr-contact">Text HOME to 741741 (US)</div></div><button class="btn btn-accent btn-sm">Text</button></div>
+      <div class="crisis-resource"><div><div class="cr-name">Samaritans</div><div class="cr-contact">Call 116 123 (UK/Ireland, 24/7)</div></div><button class="btn btn-accent btn-sm">Call</button></div>
+      <div class="crisis-resource"><div><div class="cr-name">International directory</div><div class="cr-contact">iasp.info/resources/Crisis_Centres</div></div><button class="btn btn-ghost btn-sm">Open</button></div>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost" onclick="hideModal('crisis')">Close</button>
+    </div>
+  </div>
+
+  <!-- PLANS MODAL -->
+  <div class="overlay" id="m-plans">
+    <div class="modal">
+      <div class="modal-tag">Transparent · Fixed · No hidden math</div>
+      <div class="modal-title">Plans &amp; pricing</div>
+      <div class="h3" style="margin-bottom:10px">Pay-per-session (flat rate, no clock)</div>
+      <div class="p-row"><span>20-min text</span><span class="p-amt">$12</span></div>
+      <div class="p-row"><span>45-min text</span><span class="p-amt">$25</span></div>
+      <div class="p-row"><span>30-min voice</span><span class="p-amt">$20</span></div>
+      <div class="p-row"><span>60-min voice</span><span class="p-amt">$35</span></div>
+      <div class="h3" style="margin:18px 0 10px">Subscriptions — better value if you'll return</div>
+      <div class="plan-card">
+        <div class="plan-name">Basic</div>
+        <div class="plan-price">$14.99<span style="font-size:11px;color:var(--dim)">/mo</span></div>
+        <div class="plan-desc">2 × 20-min text sessions · ~38% cheaper · Unused credits roll over one cycle</div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Premium</div>
+        <div class="plan-price">$29.99<span style="font-size:11px;color:var(--dim)">/mo</span></div>
+        <div class="plan-desc">5 × 20-min text sessions + priority matching · ~50% cheaper</div>
+      </div>
+      <div class="h3" style="margin:18px 0 10px">For listeners</div>
+      <div class="p-row"><span>Certification training</span><span class="p-amt">$49</span></div>
+      <div class="p-row"><span>Platform commission</span><span class="p-amt">20%</span></div>
+      <div class="p-row"><span>You keep per session</span><span class="p-amt" style="color:var(--ok)">80%</span></div>
+      <div style="height:12px"></div>
+      <button class="btn btn-ghost" onclick="hideModal('plans')">Close</button>
+    </div>
+  </div>
+
+  <!-- REWARDS MODAL -->
+  <div class="overlay" id="m-rewards">
+    <div class="modal">
+      <div class="modal-tag">Fixed value · Published rates · No randomness</div>
+      <div class="modal-title">Momentum points</div>
+      <div class="pts-hero">
+        <div class="pts-amt" id="rw-pts">340</div>
+        <div class="pts-lbl">points available</div>
+      </div>
+      <div class="ref-box">
+        <div><div style="font-size:10.5px;color:var(--dim)">Your referral code</div><div class="ref-code" id="rw-code">IRON417</div></div>
+        <button class="btn btn-steel btn-sm" onclick="copyRef()">Copy</button>
+      </div>
+      <div class="h3" style="margin-bottom:10px">How you earn — always listed before you act</div>
+      <div class="earn-rule"><span>Complete a paid session</span><span class="earn-pts">+10</span></div>
+      <div class="earn-rule"><span>Keep subscription a full month</span><span class="earn-pts">+20</span></div>
+      <div class="earn-rule"><span>Referral completes first paid session</span><span class="earn-pts">+50</span></div>
+      <div class="earn-rule"><span>Welcome bonus (joined via referral)</span><span class="earn-pts">+20</span></div>
+      <div class="earn-rule"><span>Complete an opt-in AI reflection</span><span class="earn-pts">+5</span></div>
+      <div class="h3" style="margin:18px 0 10px">Redeem — same value every time, no reveal mechanic</div>
+      <div class="redeem-row"><div><div class="redeem-lbl">$5 credit toward any session</div><div class="redeem-pts">100 points</div></div><button class="btn btn-ok btn-sm" onclick="redeem(this,100,'$5 session credit')">Redeem</button></div>
+      <div class="redeem-row"><div><div class="redeem-lbl">One free 20-min text session</div><div class="redeem-pts">250 points</div></div><button class="btn btn-ok btn-sm" onclick="redeem(this,250,'Free 20-min session')">Redeem</button></div>
+      <div class="redeem-row"><div><div class="redeem-lbl">One month of Basic, free</div><div class="redeem-pts">500 points</div></div><button class="btn btn-ok btn-sm" id="rw500btn" onclick="redeem(this,500,'1 month Basic')">Redeem</button></div>
+      <div class="txt-faint">No mystery boxes, no streak decay, no penalties for missing a day. Every earn and redeem value is listed above before you act.</div>
+      <div style="height:12px"></div>
+      <button class="btn btn-ghost" onclick="hideModal('rewards')">Close</button>
+    </div>
+  </div>
+
+  <!-- PAYOUT MODAL -->
+  <div class="overlay" id="m-payout">
+    <div class="modal">
+      <div class="modal-tag">Stripe Connect · Direct to your bank</div>
+      <div class="modal-title">Request payout</div>
+      <div class="earn-hero" style="margin-bottom:16px">
+        <div class="earn-lbl">Available balance</div>
+        <div class="earn-amt">$184.40</div>
+        <div class="earn-sub">23 sessions · 80% of each flat-rate session</div>
+      </div>
+      <div class="p-row"><span>Standard payout (2-5 days)</span><span class="p-amt" style="color:var(--ok)">Free</span></div>
+      <div class="p-row"><span>Instant payout</span><span class="p-amt">1.5% fee</span></div>
+      <div style="height:16px"></div>
+      <div class="field"><label>Payout method</label><select><option>Bank account ending 4821 (default)</option><option>Add new bank account…</option></select></div>
+      <button class="btn btn-ok" onclick="doPayout()">Withdraw $184.40 →</button>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost" onclick="hideModal('payout')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- BOOKING CONFIRM MODAL -->
+  <div class="overlay" id="m-book">
+    <div class="modal">
+      <div class="modal-tag">Flat rate · Agreed before you start</div>
+      <div class="modal-title">Confirm booking</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div class="av av-md" id="bk-av"></div>
+        <div><div style="font-weight:600;font-size:14px" id="bk-name"></div><div style="font-size:11px;color:var(--dim);margin-top:2px">Certified listener</div></div>
+      </div>
+      <div class="card-sm" style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span id="bk-pkg-lbl" style="font-weight:600;font-size:14px"></span>
+          <span id="bk-pkg-price" style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px"></span>
+        </div>
+        <div id="bk-trial-note" style="display:none;margin-top:8px;padding:8px 10px;background:var(--ok-dim);border-radius:8px;font-size:12px;color:var(--ok)">✓ Free trial session — no charge</div>
+      </div>
+      <div class="field"><label>Payment method</label><select><option>Visa ending 4242</option><option>Add card…</option></select></div>
+      <button class="btn btn-accent" onclick="startSession()">Start session →</button>
+      <div style="height:8px"></div>
+      <button class="btn btn-ghost" onclick="hideModal('book')">Cancel</button>
+    </div>
+  </div>
+
+</div><!-- /device -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════════════════════════════════════════
+const API_BASE = window.location.origin + '/api/v1';
+const WS_URL = window.location.origin;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// API CLIENT — handles JWT auth, refresh, and graceful fallback
+// ═══════════════════════════════════════════════════════════════════════════
+const Auth = {
+  accessToken: null,
+  refreshToken: localStorage.getItem('mv_refresh_token'),
+
+  setTokens(access, refresh) {
+    this.accessToken = access;
+    this.refreshToken = refresh;
+    if (refresh) localStorage.setItem('mv_refresh_token', refresh);
+  },
+
+  clear() {
+    this.accessToken = null;
+    this.refreshToken = null;
+    localStorage.removeItem('mv_refresh_token');
+    localStorage.removeItem('mv_user');
+  },
+
+  headers() {
+    const h = { 'Content-Type': 'application/json' };
+    if (this.accessToken) h['Authorization'] = `Bearer ${this.accessToken}`;
+    return h;
+  }
+};
+
+async function api(path, opts = {}) {
+  const url = API_BASE + path;
+  const config = { headers: Auth.headers(), ...opts };
+  if (opts.body && typeof opts.body === 'object') {
+    config.body = JSON.stringify(opts.body);
+  }
+  try {
+    let res = await fetch(url, config);
+    if (res.status === 401 && Auth.refreshToken) {
+      const refreshed = await refreshAccessToken();
+      if (refreshed) {
+        config.headers = Auth.headers();
+        res = await fetch(url, config);
+      }
+    }
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: res.statusText }));
+      throw new Error(err.error || err.message || `API error ${res.status}`);
+    }
+    return res.json();
+  } catch (e) {
+    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
+      console.warn('[ManVent] Backend unavailable — running in demo mode');
+      return null;
+    }
+    throw e;
+  }
+}
+
+async function refreshAccessToken() {
+  try {
+    const res = await fetch(API_BASE + '/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: Auth.refreshToken })
+    });
+    if (!res.ok) { Auth.clear(); return false; }
+    const data = await res.json();
+    Auth.setTokens(data.accessToken, data.refreshToken || Auth.refreshToken);
+    return true;
+  } catch { Auth.clear(); return false; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+let S = {
+  screen: 'auth',
+  mode: 'venter',
+  edition: 'general',
+  authTab: 'signup',
+  user: null,
+  roles: new Set(['vent']),
+  certified: false,
+  completedMods: new Set(),
+  genderFilter: 'any',
+  topicFilter: 'all',
+  listeners: [],
+  selectedListener: null,
+  selectedPkg: null,
+  messages: [],
+  isOnline: false,
+  adminTab: 'crisis',
+  payPlan: 'full',
+  points: 340,
+  connected: false, // true when backend is reachable
+};
+
+// ── FALLBACK LISTENER DATA (used when backend is offline) ────────────────
+const FALLBACK_LISTENERS = [
+  { id:'l1', initials:'DR', name:'DeepRidge', color:'linear-gradient(135deg,#3a7bd5,#2350a0)', gender:'male', topics:['work','fatherhood'], rating:4.9, ratingCount:210, sessions:342, certified:true, online:true, bio:'I spent 8 years in corporate before stepping back to focus on what actually matters. I know what it feels like when work consumes you.', pkgs:['text_20','text_45','voice_30'] },
+  { id:'l2', initials:'SF', name:'SteelForge', color:'linear-gradient(135deg,#c0392b,#962d23)', gender:'male', topics:['anxiety','addiction','grief'], rating:4.8, ratingCount:156, sessions:218, certified:true, online:true, bio:'Former firefighter. I have sat with people in their darkest moments and know how to listen without flinching.', pkgs:['text_20','text_45','voice_60'] },
+  { id:'l3', initials:'QA', name:'QuietAnchor', color:'linear-gradient(135deg,#27ae60,#1e8449)', gender:'female', topics:['relationships','anxiety','finances'], rating:5.0, ratingCount:98, sessions:127, certified:true, online:true, bio:'I specialise in relationship stress and financial anxiety — the two things people are least willing to say out loud.', pkgs:['text_20','text_45','voice_30','voice_60'] },
+  { id:'l4', initials:'NH', name:'NorthHarbor', color:'linear-gradient(135deg,#8e44ad,#6c3483)', gender:'male', topics:['fatherhood','grief','work'], rating:4.7, ratingCount:62, sessions:88, certified:true, online:false, bio:'Dad of three. Lost my own father last year. If you need someone who gets it from both sides, I am here.', pkgs:['text_20','text_45'] },
+  { id:'l5', initials:'CW', name:'ClearWater', color:'linear-gradient(135deg,#16a085,#0e6655)', gender:'female', topics:['relationships','anxiety','grief'], rating:4.9, ratingCount:184, sessions:265, certified:true, online:true, bio:'Ten years of peer support training. I hold space without judgement — whatever you bring, we can look at it together.', pkgs:['text_20','text_45','voice_30','voice_60'] },
+  { id:'l6', initials:'IS', name:'IronShore', color:'linear-gradient(135deg,#d35400,#b03a00)', gender:'male', topics:['addiction','finances','work'], rating:4.6, ratingCount:45, sessions:67, certified:true, online:true, bio:'Twelve years sober. I know the spiral, and I know the way out is talking about it.', pkgs:['text_20','text_45'] },
+];
+
+const PACKAGES = {
+  text_20:  { label:'20 min text',  price:12, cents:1200, minutes:20, type:'text' },
+  text_45:  { label:'45 min text',  price:25, cents:2500, minutes:45, type:'text' },
+  voice_30: { label:'30 min voice', price:20, cents:2000, minutes:30, type:'voice' },
+  voice_60: { label:'60 min voice', price:35, cents:3500, minutes:60, type:'voice' },
+};
+
+const DEMO_MSGS = [
+  { sender:'them', text:"Hey — glad you're here. What's been weighing on you today?" },
+  { sender:'me',   text:"Work's been a lot. Feel like I can't say that out loud to anyone there." },
+  { sender:'them', text:"That's a heavy thing to carry alone. Want to start with what happened, or how it's sitting with you right now?" },
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════════
+function go(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+  const el = document.getElementById('s-' + screen);
+  if (el) el.classList.add('show');
+  S.screen = screen;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('on'));
+  const map = { home:'navHome', browse:'navBrowse', chat:'navChat', profile:'navProfile' };
+  if (map[screen]) document.getElementById(map[screen]).classList.add('on');
+  if (screen === 'home') renderHome();
+  if (screen === 'browse') renderBrowse();
+  if (screen === 'chat' && S.messages.length === 0) initChat();
+  if (screen === 'lprofile') renderListenerProfile();
+  const navLbl = document.getElementById('navBrowseLbl');
+  if (navLbl) navLbl.textContent = S.mode === 'listener' ? 'Requests' : 'Browse';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════════════════════════
+function setEdition(ed) {
+  S.edition = ed;
+  document.getElementById('app').classList.toggle('her', ed === 'her');
+  document.getElementById('edGen').classList.toggle('on', ed === 'general');
+  document.getElementById('edHer').classList.toggle('on', ed === 'her');
+  const sub = document.getElementById('authSub');
+  const eyebrow = document.getElementById('authEyebrow');
+  if (ed === 'her') {
+    eyebrow.textContent = 'Welcome — Her Edition';
+    sub.textContent = 'Anonymous peer support for women. Talk to a certified listener matched to your preference, or get certified and earn helping others.';
+  } else {
+    eyebrow.textContent = 'Welcome';
+    sub.textContent = 'Anonymous peer support. Talk to a certified listener, or get certified and earn helping others.';
+  }
+}
+
+function setAuthTab(tab) {
+  S.authTab = tab;
+  document.getElementById('tabSU').classList.toggle('on', tab === 'signup');
+  document.getElementById('tabSI').classList.toggle('on', tab === 'signin');
+  document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('signinForm').style.display = tab === 'signin' ? 'block' : 'none';
+}
+
+let selectedRoles = new Set(['vent']);
+function toggleRole(r) {
+  if (r === 'vent') return;
+  const card = document.getElementById('rc' + (r === 'listen' ? 'Listen' : 'Vent'));
+  if (selectedRoles.has(r)) { selectedRoles.delete(r); card.classList.remove('on'); }
+  else { selectedRoles.add(r); card.classList.add('on'); }
+}
+
+async function doSignup() {
+  const email = document.getElementById('suEmail').value.trim();
+  const pass  = document.getElementById('suPass').value;
+  const ref   = document.getElementById('suRef').value.trim();
+  if (!email || !pass) { showToast('Please enter email and password.'); return; }
+  if (pass.length < 12) { showToast('Password must be at least 12 characters.'); return; }
+
+  try {
+    const data = await api('/auth/register', {
+      method: 'POST',
+      body: { email, password: pass, roles: Array.from(selectedRoles).map(r => r === 'vent' ? 'venter' : r === 'listen' ? 'listener' : r), referralCode: ref || undefined }
+    });
+    if (data) {
+      Auth.setTokens(data.accessToken, data.refreshToken);
+      S.user = data.user;
+      S.certified = data.user.certified || false;
+      S.points = data.user.points || 0;
+      localStorage.setItem('mv_user', JSON.stringify(S.user));
+      S.connected = true;
+      enterApp();
+      if (selectedRoles.has('listen')) go('apply');
+      return;
+    }
+  } catch (e) {
+    if (e.message !== 'Failed to fetch') { showToast(e.message); return; }
+  }
+
+  // Fallback demo mode
+  const names = ['IronSummit','SteelRidge','QuietForge','NorthAnchor','SolidOak','CalmHarbor'];
+  const nums = ['417','882','291','533','776','154'];
+  const displayName = names[Math.floor(Math.random()*names.length)] + nums[Math.floor(Math.random()*nums.length)];
+  const refCode = Math.random().toString(36).slice(2,8).toUpperCase();
+  S.user = { id:'u_'+Date.now(), displayName, email, roles:Array.from(selectedRoles), points:ref?20:0, referralCode:refCode, trialEndsAt:new Date(Date.now()+7*86400000).toISOString() };
+  S.certified = false;
+  S.points = S.user.points;
+  localStorage.setItem('mv_user', JSON.stringify(S.user));
+  enterApp();
+  if (selectedRoles.has('listen')) go('apply');
+}
+
+async function doSignin() {
+  const email = document.getElementById('siEmail').value.trim();
+  const pass  = document.getElementById('siPass').value;
+  if (!email) { showToast('Please enter your email.'); return; }
+
+  try {
+    const data = await api('/auth/login', {
+      method: 'POST',
+      body: { email, password: pass }
+    });
+    if (data) {
+      Auth.setTokens(data.accessToken, data.refreshToken);
+      S.user = data.user;
+      S.certified = data.user.certified || false;
+      S.points = data.user.points || 0;
+      localStorage.setItem('mv_user', JSON.stringify(S.user));
+      S.connected = true;
+      enterApp();
+      return;
+    }
+  } catch (e) {
+    if (e.message !== 'Failed to fetch') { showToast(e.message); return; }
+  }
+
+  // Fallback demo mode
+  const saved = localStorage.getItem('mv_user');
+  if (saved) {
+    S.user = JSON.parse(saved);
+    S.certified = localStorage.getItem('mv_certified') === '1';
+    S.points = S.user.points || 340;
+  } else {
+    S.user = { id:'u_demo', displayName:'IronSummit417', email, roles:['vent'], points:340, referralCode:'IRON417', trialEndsAt:new Date(Date.now()+5*86400000).toISOString() };
+  }
+  enterApp();
+}
+
+function enterApp() {
+  document.getElementById('topbar').style.display = 'flex';
+  document.getElementById('nav').style.display = 'flex';
+  S.listeners = FALLBACK_LISTENERS;
+  updateProfileUI();
+  go('home');
+  // Try to fetch live listener data
+  loadListeners();
+}
+
+async function loadListeners() {
+  try {
+    const data = await api('/profiles/listeners');
+    if (data && data.listeners && data.listeners.length) {
+      S.listeners = data.listeners;
+      if (S.screen === 'browse') renderBrowse();
+      if (S.screen === 'home') renderHome();
+    }
+  } catch { /* use fallback data */ }
+}
+
+function doSignout() {
+  Auth.clear();
+  S.user = null; S.screen = 'auth'; S.mode = 'venter'; S.messages = []; S.connected = false;
+  document.getElementById('topbar').style.display = 'none';
+  document.getElementById('nav').style.display = 'none';
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
+  document.getElementById('s-auth').classList.add('show');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MODE TOGGLE
+// ═══════════════════════════════════════════════════════════════════════════
+function setMode(m) {
+  S.mode = m;
+  document.getElementById('modeV').classList.toggle('on', m === 'venter');
+  document.getElementById('modeL').classList.toggle('on', m === 'listener');
+  document.getElementById('navBrowseLbl').textContent = m === 'listener' ? 'Requests' : 'Browse';
+  if (S.screen === 'home') renderHome();
+  if (S.screen === 'browse') renderBrowse();
+  if (S.screen === 'chat') updateChatMode();
+}
+
+function tryListenerMode() {
+  if (!S.certified) { go('apply'); return; }
+  setMode('listener');
+  go('home');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════════════════════════════════
+function renderHome() {
+  const vv = document.getElementById('hv'), lv = document.getElementById('hl');
+  if (S.mode === 'listener') { vv.style.display = 'none'; lv.style.display = 'block'; return; }
+  vv.style.display = 'block'; lv.style.display = 'none';
+  const u = S.user;
+  if (u) {
+    document.getElementById('hv-greet').textContent = 'Welcome back, ' + (u.displayName || 'there');
+    const trialMs = new Date(u.trialEndsAt) - Date.now();
+    const daysLeft = Math.max(0, Math.ceil(trialMs / 86400000));
+    document.getElementById('trialDays').textContent = daysLeft + ' of 7 days left';
+    document.getElementById('trialBar').style.width = (daysLeft/7*100) + '%';
+    document.getElementById('hvPoints').textContent = S.points;
+  }
+  const fl = document.getElementById('featuredListeners');
+  fl.innerHTML = S.listeners.filter(l=>l.online).slice(0,4).map(l=>
+    '<div class="l-card" onclick="openListenerProfile(\'' + l.id + '\')">' +
+      '<div class="av" style="background:' + l.color + ';width:40px;height:40px;font-size:13px;border-radius:11px;margin-bottom:9px">' + l.initials + '</div>' +
+      '<div style="font-weight:600;font-size:12.5px">' + l.name + '</div>' +
+      '<div style="font-size:10.5px;color:var(--dim);margin-top:2px">' + l.topics.slice(0,2).join(' \u00b7 ') + '</div>' +
+      '<div style="margin-top:8px"><span class="badge badge-ok">CERTIFIED</span></div>' +
+    '</div>').join('');
+  const hr = document.getElementById('hvRecent');
+  hr.innerHTML =
+    '<div class="sess-mini"><div><div class="sess-name">DeepRidge</div><div class="sess-meta">20 min text \u00b7 Today, 10:14 am \u00b7 \u2605 5</div></div><div style="font-size:12px;color:var(--faint)">$12</div></div>' +
+    '<div class="sess-mini"><div><div class="sess-name">SteelForge</div><div class="sess-meta">45 min text \u00b7 Yesterday \u00b7 \u2605 5</div></div><div style="font-size:12px;color:var(--faint)">$25</div></div>';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BROWSE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderBrowse() {
+  document.getElementById('bv').style.display = S.mode === 'venter' ? 'block' : 'none';
+  document.getElementById('bl').style.display = S.mode === 'listener' ? 'block' : 'none';
+  if (S.mode === 'venter') renderListeners();
+}
+
+function filterListeners(q) { renderListeners(q); }
+function setGenderFilter(g, el) {
+  S.genderFilter = g;
+  document.querySelectorAll('#genderChips .chip').forEach(c=>c.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderListeners();
+}
+function setTopicFilter(t, el) {
+  S.topicFilter = t;
+  document.querySelectorAll('#topicChips .chip').forEach(c=>c.classList.remove('on'));
+  if(el) el.classList.add('on');
+  renderListeners();
+}
+
+function renderListeners(q) {
+  q = q || '';
+  let ls = S.listeners.filter(l => {
+    if (S.genderFilter !== 'any' && l.gender !== S.genderFilter) return false;
+    if (S.topicFilter !== 'all' && !l.topics.includes(S.topicFilter)) return false;
+    if (q && !l.name.toLowerCase().includes(q.toLowerCase()) && !l.topics.join(' ').includes(q.toLowerCase())) return false;
+    return true;
+  });
+  const el = document.getElementById('listenerList');
+  if (!ls.length) { el.innerHTML = '<div style="color:var(--dim);font-size:13px;padding:20px 0;text-align:center">No listeners match this filter right now.</div>'; return; }
+  el.innerHTML = ls.map(l=>
+    '<div class="l-row" onclick="openListenerProfile(\'' + l.id + '\')">' +
+      '<div style="position:relative">' +
+        '<div class="av av-md" style="background:' + l.color + '">' + l.initials + '</div>' +
+        (l.online ? '<div class="online-dot" style="position:absolute;bottom:-2px;right:-2px"></div>' : '') +
+      '</div>' +
+      '<div class="l-info">' +
+        '<div class="l-name-row"><span class="l-name">' + l.name + '</span><span class="badge badge-ok">CERTIFIED</span></div>' +
+        '<div class="l-meta">\u2605 ' + l.rating + ' (' + l.ratingCount + ') \u00b7 ' + l.topics.join(', ') + '</div>' +
+      '</div>' +
+      '<div class="l-price"><div class="l-price-amt">$12</div><div class="l-price-note">from/session</div></div>' +
+    '</div>').join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// LISTENER PROFILE DETAIL + BOOKING
+// ═══════════════════════════════════════════════════════════════════════════
+function openListenerProfile(id) {
+  S.selectedListener = S.listeners.find(l=>l.id===id);
+  S.selectedPkg = null;
+  go('lprofile');
+}
+
+function renderListenerProfile() {
+  const l = S.selectedListener; if (!l) return;
+  document.getElementById('lp-av').style.background = l.color;
+  document.getElementById('lp-av').textContent = l.initials;
+  document.getElementById('lp-name').textContent = l.name;
+  document.getElementById('lp-rating').textContent = '\u2605 ' + l.rating + ' (' + l.ratingCount + ' ratings) \u00b7 ' + (l.online ? '\ud83d\udfe2 Online now' : '\u26ab Offline');
+  document.getElementById('lp-bio').textContent = l.bio;
+  document.getElementById('lps-sessions').textContent = l.sessions;
+  document.getElementById('lps-rating').textContent = l.rating;
+  document.getElementById('lp-topics').innerHTML = l.topics.map(t=>'<span class="topic-tag">' + t + '</span>').join('');
+  const pkgsEl = document.getElementById('lp-packages');
+  pkgsEl.innerHTML = l.pkgs.map(pkgId => {
+    const p = PACKAGES[pkgId];
+    return '<div class="pkg-card" id="pkg-' + pkgId + '" onclick="selectPkg(\'' + pkgId + '\')">' +
+      '<div class="pkg-radio" id="radio-' + pkgId + '"></div>' +
+      '<div class="pkg-info"><div class="pkg-name">' + p.label + '</div><div class="pkg-meta">' + p.minutes + ' minutes \u00b7 flat rate</div></div>' +
+      '<div class="pkg-price">$' + p.price + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function selectPkg(pkgId) {
+  S.selectedPkg = pkgId;
+  document.querySelectorAll('.pkg-card').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.pkg-card .pkg-radio').forEach(r=>{ r.innerHTML=''; r.style.cssText=''; });
+  const card = document.getElementById('pkg-'+pkgId);
+  const radio = document.getElementById('radio-'+pkgId);
+  if(card) card.classList.add('on');
+  if(radio) { radio.style.borderColor='var(--accent)'; radio.style.background='var(--accent)'; radio.innerHTML='<div style="width:7px;height:7px;border-radius:50%;background:#fff"></div>'; }
+  const btn = document.getElementById('lp-book-btn');
+  const p = PACKAGES[pkgId];
+  btn.disabled = false;
+  btn.textContent = 'Book ' + p.label + ' \u2014 $' + p.price + ' \u2192';
+}
+
+function confirmBook() {
+  if (!S.selectedPkg || !S.selectedListener) return;
+  const l = S.selectedListener; const p = PACKAGES[S.selectedPkg];
+  document.getElementById('bk-av').style.background = l.color;
+  document.getElementById('bk-av').textContent = l.initials;
+  document.getElementById('bk-name').textContent = l.name;
+  document.getElementById('bk-pkg-lbl').textContent = p.label;
+  document.getElementById('bk-pkg-price').textContent = '$' + p.price;
+  const trialMs = S.user ? new Date(S.user.trialEndsAt) - Date.now() : -1;
+  const isTrial = trialMs > 0 && S.selectedPkg.startsWith('text_');
+  document.getElementById('bk-trial-note').style.display = isTrial ? 'block' : 'none';
+  if(isTrial) document.getElementById('bk-pkg-price').textContent = 'FREE';
+  showModal('book');
+}
+
+async function startSession() {
+  hideModal('book');
+  if (S.connected) {
+    try {
+      const data = await api('/conversations/book', {
+        method: 'POST',
+        body: { listenerId: S.selectedListener.id, packageId: S.selectedPkg }
+      });
+      if (data && data.conversation) {
+        S.currentConversationId = data.conversation.id;
+      }
+    } catch { /* proceed in demo mode */ }
+  }
+  initChat();
+  go('chat');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════════════════════════════════
+const RISK_WORDS = ['kill myself','suicide','end my life','want to die','better off dead','hurt myself','self harm','no reason to live','can\'t go on','going to hurt'];
+
+function initChat() {
+  const l = S.selectedListener || FALLBACK_LISTENERS[0];
+  const p = S.selectedPkg ? PACKAGES[S.selectedPkg] : PACKAGES['text_20'];
+  document.getElementById('chat-av').style.background = l.color;
+  document.getElementById('chat-av').textContent = l.initials;
+  document.getElementById('chat-name').textContent = l.name;
+  document.getElementById('chat-price-amt').textContent = '$' + p.price + ' \u00b7 ' + p.label;
+  S.messages = [...DEMO_MSGS];
+  renderMessages();
+  updateChatMode();
+}
+
+function updateChatMode() {
+  const panel = document.getElementById('aiCoachPanel');
+  panel.style.display = S.mode === 'listener' ? 'block' : 'none';
+  if (S.mode === 'listener' && S.messages.length > 0) {
+    const lastVenterMsg = [...S.messages].reverse().find(m => m.sender === 'me');
+    if (lastVenterMsg) fetchAICoaching(lastVenterMsg.text);
+  }
+}
+
+function renderMessages() {
+  const thread = document.getElementById('chatThread');
+  thread.innerHTML = '<div class="chat-time">Today \u00b7 Session started</div>' +
+    S.messages.map(m=>'<div class="bubble ' + (m.sender === 'sys' ? 'sys' : m.sender) + '">' + escHtml(m.text) + '</div>').join('');
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 110) + 'px'; }
+function chatKeydown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; input.style.height = 'auto';
+
+  // Client-side risk detection — deterministic, always runs, cannot be disabled
+  const riskFound = RISK_WORDS.some(w => text.toLowerCase().includes(w));
+  if (riskFound) {
+    S.messages.push({ sender:'sys', text:'\u26a0 Risk language detected. Crisis resources are available above, no payment or login needed. The session can continue when you\'re ready.' });
+    showModal('crisis');
+  }
+
+  // Also check risk via backend for AI-augmented detection
+  if (S.connected && !riskFound) {
+    api('/crisis/check', { method:'POST', body:{ text } }).catch(() => {});
+  }
+
+  const sender = S.mode === 'listener' ? 'them' : 'me';
+  S.messages.push({ sender, text });
+  renderMessages();
+
+  // Demo simulation when not connected to WebSocket
+  if (S.mode === 'listener') {
+    setTimeout(() => {
+      S.messages.push({ sender:'me', text:'Yeah, that actually makes sense. I hadn\'t thought about it that way.' });
+      renderMessages();
+      fetchAICoaching('Yeah, that actually makes sense. I hadn\'t thought about it that way.');
+    }, 1800);
+    return;
+  }
+  if (S.mode === 'venter') {
+    setTimeout(() => {
+      const replies = [
+        "That makes sense. Can you tell me more about when this started feeling this heavy?",
+        "I hear you. What would help most right now \u2014 to talk through what happened, or just to say it out loud?",
+        "You're carrying a lot. What part of it is sitting heaviest on you today?",
+      ];
+      S.messages.push({ sender:'them', text: replies[S.messages.length % replies.length] });
+      renderMessages();
+    }, 1400);
+  }
+}
+
+async function fetchAICoaching(venterMsg) {
+  const fallbacks = [
+    '"That sounds exhausting to hold on to \u2014 how long has it been building?"',
+    '"What would it look like if that pressure lifted, even a little?"',
+    '"You don\'t have to have it figured out. What do you need most right now?"',
+  ];
+
+  // Try backend AI coaching endpoint first
+  if (S.connected) {
+    document.getElementById('aiSuggestions').innerHTML = '<div class="loading">Getting suggestions</div>';
+    try {
+      const data = await api('/ai/coach', { method:'POST', body:{ message: venterMsg } });
+      if (data && data.suggestions && data.suggestions.length) {
+        document.getElementById('aiSuggestions').innerHTML = data.suggestions.map(s=>
+          '<button class="ai-suggest" onclick="useSuggest(this)">"' + escHtml(s) + '"</button>').join('');
+        return;
+      }
+    } catch { /* fall through to static suggestions */ }
+  }
+
+  // Static fallback
+  document.getElementById('aiSuggestions').innerHTML = fallbacks.map(s=>
+    '<button class="ai-suggest" onclick="useSuggest(this)">' + s + '</button>').join('');
+}
+
+function useSuggest(el) {
+  const input = document.getElementById('chatInput');
+  input.value = el.textContent.replace(/^"|"$/g,'');
+  input.focus();
+  autoResize(input);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TRAINING / CERTIFICATION
+// ═══════════════════════════════════════════════════════════════════════════
+function setPayPlan(p) {
+  S.payPlan = p;
+  document.getElementById('payFull').classList.toggle('on', p==='full');
+  document.getElementById('payInstall').classList.toggle('on', p==='install');
+}
+
+function toggleMod(row, modId) {
+  const wasDone = row.classList.contains('done');
+  row.classList.toggle('done');
+  const chk = row.querySelector('.mod-check');
+  if (!wasDone) { S.completedMods.add(modId); chk.textContent = '\u2713'; }
+  else { S.completedMods.delete(modId); chk.textContent = ''; }
+  const pct = Math.round(S.completedMods.size / 6 * 100);
+  document.getElementById('trainProg').style.width = pct + '%';
+  document.getElementById('trainProgLbl').textContent = S.completedMods.size + ' of 6 modules complete';
+  const btn = document.getElementById('certBtn');
+  btn.disabled = S.completedMods.size < 6;
+  btn.textContent = S.completedMods.size < 6
+    ? 'Complete all 6 modules to certify (' + S.completedMods.size + '/6)'
+    : 'Complete certification \u2014 ' + (S.payPlan === 'full' ? '$49' : '$24.50 now') + ' \u2192';
+}
+
+async function completeCert() {
+  if (S.connected) {
+    try {
+      await api('/training/complete', { method:'POST', body:{ payPlan: S.payPlan } });
+    } catch { /* proceed locally */ }
+  }
+  S.certified = true;
+  localStorage.setItem('mv_certified','1');
+  if (S.user) {
+    S.user.roles = Array.from(new Set([...(S.user.roles||[]), 'listen']));
+    localStorage.setItem('mv_user', JSON.stringify(S.user));
+  }
+  document.getElementById('certSteps').style.display = 'none';
+  document.getElementById('certSuccess').style.display = 'block';
+  document.getElementById('certSuccess').style.animation = 'su .3s ease';
+  document.getElementById('becomeListenerRow').style.display = 'none';
+  document.getElementById('earningsRow').style.display = 'flex';
+  updateProfileUI();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════════════════════════════════════
+function updateProfileUI() {
+  const u = S.user; if (!u) return;
+  document.getElementById('pname').textContent = u.displayName || 'You';
+  const pills = document.getElementById('rpills');
+  let html = '<span class="role-pill rp-v">Venter</span>';
+  if (S.certified) html += '<span class="role-pill rp-l">Certified listener</span>';
+  pills.innerHTML = html;
+  const ptsSub = document.getElementById('ptsSub');
+  if (ptsSub) ptsSub.textContent = S.points + ' points \u00b7 Share code ' + (u.referralCode || 'NONE');
+  const rwCode = document.getElementById('rw-code');
+  if (rwCode) rwCode.textContent = u.referralCode || 'NONE';
+  const rwPts = document.getElementById('rw-pts');
+  if (rwPts) rwPts.textContent = S.points;
+  if (S.certified) {
+    document.getElementById('becomeListenerRow').style.display = 'none';
+    document.getElementById('earningsRow').style.display = 'flex';
+  }
+}
+
+function toggleOnline() {
+  S.isOnline = !S.isOnline;
+  document.getElementById('onlineSw').classList.toggle('on', S.isOnline);
+  if (S.connected) {
+    api('/profiles/me/online', { method:'PATCH', body:{ isOnline: S.isOnline } }).catch(() => {});
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// REWARDS
+// ═══════════════════════════════════════════════════════════════════════════
+function redeem(btn, cost, label) {
+  if (S.points < cost) { btn.textContent = 'Need ' + (cost - S.points) + ' more'; btn.disabled = true; return; }
+  S.points -= cost;
+  btn.textContent = '\u2713 Redeemed';
+  btn.disabled = true;
+  btn.style.background = 'var(--ok-dim)';
+  document.getElementById('rw-pts').textContent = S.points;
+  document.getElementById('hvPoints').textContent = S.points;
+  if (S.user) { S.user.points = S.points; localStorage.setItem('mv_user', JSON.stringify(S.user)); }
+  updateProfileUI();
+  showToast('\u2713 "' + label + '" credited to your account.');
+}
+
+function copyRef() {
+  const code = S.user ? S.user.referralCode : 'IRON417';
+  navigator.clipboard.writeText(code).catch(()=>{});
+  event.target.textContent = 'Copied!';
+  setTimeout(() => { event.target.textContent = 'Copy'; }, 1800);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════════════════════════════
+function setAdminTab(tab) {
+  S.adminTab = tab;
+  ['crisis','kyc','dispute'].forEach(t => {
+    const id = 'admin' + t.charAt(0).toUpperCase() + t.slice(1);
+    document.getElementById(id).style.display = t===tab ? 'block' : 'none';
+    const tabId = 'at' + (t==='kyc'?'Kyc':t==='dispute'?'Dispute':'Crisis');
+    document.getElementById(tabId).classList.toggle('on', t===tab);
+  });
+}
+function resolveQueueItem(btn, type) {
+  const row = btn.closest('.queue-item');
+  row.style.opacity = '.4';
+  btn.textContent = '\u2713 Done';
+  btn.disabled = true;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════════════════════════
+function showModal(id) {
+  document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'));
+  const el = document.getElementById('m-'+id);
+  if (el) el.classList.add('show');
+}
+function hideModal(id) {
+  const el = document.getElementById('m-'+id);
+  if (el) el.classList.remove('show');
+}
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PAYOUT
+// ═══════════════════════════════════════════════════════════════════════════
+function doPayout() {
+  hideModal('payout');
+  showToast('\u2713 Payout of $184.40 requested. Funds arrive in 2-5 business days.');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOAST NOTIFICATIONS (replaces alert())
+// ═══════════════════════════════════════════════════════════════════════════
+function showToast(msg) {
+  let toast = document.getElementById('mv-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'mv-toast';
+    toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1e1e28;border:1px solid #2c2d3d;color:#edf0f8;padding:12px 20px;border-radius:12px;font-size:13px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;max-width:320px;text-align:center;box-shadow:0 8px 32px #000a';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════════
+(function init() {
+  const saved = localStorage.getItem('mv_user');
+  if (saved) {
+    try {
+      S.user = JSON.parse(saved);
+      S.certified = localStorage.getItem('mv_certified') === '1';
+      S.points = S.user.points || 340;
+      S.listeners = FALLBACK_LISTENERS;
+      enterApp();
+    } catch(_) {}
+  }
+  ['adminKyc','adminDispute'].forEach(id => document.getElementById(id).style.display='none');
+
+  // Check backend connectivity
+  fetch(API_BASE + '/crisis/resources?region=US')
+    .then(r => { if (r.ok) S.connected = true; })
+    .catch(() => { S.connected = false; });
+})();
+</script>
+</body>
+</html>
